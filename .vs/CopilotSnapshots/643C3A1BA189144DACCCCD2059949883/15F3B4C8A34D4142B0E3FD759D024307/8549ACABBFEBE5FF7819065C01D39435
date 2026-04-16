@@ -1,0 +1,74 @@
+﻿var builder = WebApplication.CreateBuilder(args);
+
+// Configure SQL Server connection string from configuration
+var sqlConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Server=localhost,1433;Database=ExamDb;User Id=sa;Password=P@ssw0rd1;";
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+
+// Register a DbConnection factory using Microsoft.Data.SqlClient
+builder.Services.AddTransient<System.Data.Common.DbConnection>(_ =>
+    new Microsoft.Data.SqlClient.SqlConnection(sqlConnectionString));
+
+var app = builder.Build();
+
+// Ensure the target database exists. Try to connect to the server and create the database if missing.
+{
+    // Build a connection string that targets the master database so we can create the application database
+    var masterConnBuilder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sqlConnectionString)
+    {
+        InitialCatalog = "master"
+    };
+
+    var masterConnStr = masterConnBuilder.ConnectionString;
+
+    var created = false;
+    var attempts = 30;
+    while (!created && attempts-- > 0)
+    {
+        try
+        {
+            using var conn = new Microsoft.Data.SqlClient.SqlConnection(masterConnStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "IF DB_ID(N'ExamDb') IS NULL CREATE DATABASE [ExamDb];";
+            cmd.ExecuteNonQuery();
+            created = true;
+            Console.WriteLine("Database 'ExamDb' is present or was created.");
+        }
+        catch (Exception ex)
+        {
+            // Wait a bit for SQL Server container to start and become available
+            Console.WriteLine($"Waiting for SQL Server to be ready... Attempts left: {attempts}. Error: {ex.Message}");
+            System.Threading.Thread.Sleep(2000);
+        }
+    }
+    if (!created)
+    {
+        Console.WriteLine("Could not create or connect to database 'ExamDb' after multiple attempts.");
+    }
+}
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+
+app.Run();

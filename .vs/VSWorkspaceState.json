@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\.nuget\\packages",
+    "\\ViewComponents",
+    "\\ViewModels",
+    "\\Views",
+    "\\Views\\Shared",
+    "\\Views\\Shared\\Components",
+    "\\Views\\Shared\\Components\\MauSacMenu",
+    "\\Views\\Shop",
+    "\\wwwroot"
+  ],
+  "SelectedNode": "\\Views\\Shop\\Index.cshtml",
+  "PreviewInSolutionExplorer": false
+}

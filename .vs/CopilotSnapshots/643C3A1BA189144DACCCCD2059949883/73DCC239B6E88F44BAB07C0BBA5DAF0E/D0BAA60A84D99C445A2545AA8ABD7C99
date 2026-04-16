@@ -1,0 +1,17 @@
+﻿{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost,1433;Database=ExamDb;User Id=sa;Password=P@ssw0rd1;"
+  }
+}
+
+// JDBC connection string for Java clients (replace credentials if needed)
+{
+  "JdbcConnection": "jdbc:sqlserver://;serverName=localhost;databaseName=ExamDb;user=sa;password=P@ssw0rd1;"
+}
